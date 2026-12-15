@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>estilo</title>
+<meta name="description" content="Registro de estilos con medidas en pulgadas y centímetros">
+<meta name="theme-color" content="#6D28D9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="estilo">
+<style>
+:root{--mor:#6D28D9;--bg:#fff;--tx:#1f1b2e;--tx2:#6b6880;--card:#f3f0fa;--bor:#d6d0e6;--ok:#15803d;--mal:#b91c1c}
+@media (prefers-color-scheme:dark){:root{--bg:#15121f;--tx:#ece8f7;--tx2:#a39db8;--card:#221d33;--bor:#3a3350;--ok:#4ade80;--mal:#f87171}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:640px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+.titulo{display:flex;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:32px;color:var(--mor)}
+#gear{background:none;border:0;font-size:30px;color:var(--mor);padding:6px 10px;cursor:pointer;line-height:1}
+#estado{font-size:12px;color:var(--tx2);min-height:16px;margin-bottom:8px}
+.fila{display:flex;gap:8px;align-items:center}
+input[type=text]{width:100%;font-size:17px;padding:11px 12px;border:1px solid var(--bor);border-radius:10px;background:var(--bg);color:var(--tx)}
+input[type=text]:focus{outline:2px solid var(--mor);border-color:transparent}
+.btn{font-size:16px;padding:11px 14px;border:1px solid var(--bor);border-radius:10px;background:var(--card);color:var(--tx);cursor:pointer;font-family:inherit}
+.btn.primario{background:var(--mor);color:#fff;border-color:var(--mor)}
+.btn.ancho{width:100%;margin-top:10px}
+#lista{margin-top:10px}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;padding:12px;margin-top:8px;cursor:pointer}
+.item img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none}
+.item .cod{font-size:20px;font-weight:700}
+.item .med{font-size:14px;color:var(--tx2)}
+#vacio{text-align:center;color:var(--tx2);padding:28px 0}
+#menu{position:absolute;right:16px;top:calc(56px + env(safe-area-inset-top));background:var(--bg);border:1px solid var(--bor);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:6px;z-index:20;min-width:250px}
+#menu[hidden]{display:none}
+#menu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx);font-size:16px;padding:12px;border-radius:8px;cursor:pointer;font-family:inherit}
+#menu button:hover{background:var(--card)}
+dialog{border:0;border-radius:16px;padding:18px;width:min(92vw,460px);background:var(--bg);color:var(--tx);max-height:90vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{margin:0 0 10px;font-size:20px}
+dialog p{white-space:pre-line;margin:6px 0}
+.barra{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.campo{margin-top:10px}
+.contador{font-size:13px;margin-top:4px}
+.cmtxt{color:var(--mor);font-size:18px;margin:8px 0;min-height:24px;font-weight:600}
+.fracs{display:flex;gap:6px;margin-top:8px}
+.fracs .btn{flex:1;padding:8px 0;font-size:13px}
+.foto{display:block;max-width:100%;max-height:260px;border-radius:10px;margin:10px auto 0}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:90vw;text-align:center}
+#toast.ver{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="titulo"><h1>estilo</h1><button id="gear" type="button" aria-label="Menú">⚙</button></div>
+  <div id="estado"></div>
+  <div class="fila">
+    <input id="buscar" type="text" inputmode="numeric" maxlength="6" placeholder="Buscar código (6 dígitos)" autocomplete="off">
+    <button id="btnBuscar" class="btn" type="button">Buscar</button>
+  </div>
+  <button id="btnAgregar" class="btn primario ancho" type="button">+ Agregar nuevo dato</button>
+  <div id="vacio"></div>
+  <div id="lista"></div>
+</div>
+<div id="menu" hidden>
+  <button type="button" data-acc="sync">☁ Sincronización entre teléfonos</button>
+  <button type="button" data-acc="exportar">📤 Exportar hoja</button>
+  <button type="button" data-acc="importar">📥 Cargar hoja</button>
+  <button type="button" data-acc="instalar" id="itemInstalar">📲 Instalar app</button>
+</div>
+<div id="toast"></div>
+<input type="file" id="fotoInput" accept="image/*" capture="environment" hidden>
+<input type="file" id="hojaInput" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
